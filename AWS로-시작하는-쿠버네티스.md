@@ -104,9 +104,37 @@ $ ECR_HOST=<AWS_ACCOUNT_ID>.dkr.ecr.ap-northest-2.amazonaws.com \
 > envsubtst < 22_deployment_backend-app_k8s.yaml.template | \
 pipe> kubectl apply -f -
 ```
-  - 외부 공개
+  - 외부 공개
     - kubernetes service 생성 (type: LoadBalancer)
 
 ## 프런트엔드 빌드 및 배포
+- 작업
+  - 프런트앤드 APP 빌드
+  - S3 버킷 및 CloudFront 배포 생성
+  - 콘텐츠를 S3에 저장
+  - 동작 확인
 
+### 라이브러리 다운로드
+### API 기본 URL 확인
+### 빌드 실행
+### 콘텐츠 업로드
+- AWSCLI로 업로드하는 경우에는 로컬 디렉터리 상태와 동기화되어 차이가 나는 파일만 업로드할 수 있어 편리하다
+### CloudFront 배포 캐시 무효화
+- 콘텐츠 업로드 후 캐시 evict (distribution id 필요)
 
+## 배치 어플리케이션 배포
+- kubernetes 리소스인 cronjob을 이용해 배치 잡을 배포함
+
+## APP에 대해 더 알아보기
+- S3 접속: spring cloud 라이브러리를 사용, 스프링 클라우드가 지원하지 않는 동작은 AWS SDK for java를 이용
+
+## 삭제하기 (친절하다)
+- 쿠버네티스 리소스 삭제 -> EKS 클러스터 삭제 -> S3 버킷 비우기 -> 버킷 삭제 -> CloudFront 배포 삭제 -> DB, EC2 삭제 -> 기본 리소스 삭제
+- 데이터 베이스, bastion host (EC2)는 정지 시 과금 없음
+- S3 버킷, CloudFront distribution은 생성만으로는 차징없음
+- EKS 클러스터는 생성만해도 비용 발생 (삭제 전까지 비용 발생)
+
+## 더 공부할만한 것
+- CloudFormation template 만드는 법
+- aws cli 명령어 및 대략적 사용법
+- aws 과금 정책? 무엇을 하면 과금이 되고, 아닌지
