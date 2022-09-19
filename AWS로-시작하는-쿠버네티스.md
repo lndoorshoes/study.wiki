@@ -43,5 +43,70 @@
 - VPC는 eksctl을 이용해서 구성할 수 있지만, 기본 리소스의 경우 EKS 클러스터와 별도로 구축했을 때 유연성을 가짐
 - CloudFormation을 이용한 환경 구축: 관련 리소스를 한번에 구축 및 변경 삭제에 유용
 
-## EKS 클러스터 구축 - 데이터 베이스 구축 - APP 빌드 및 배포
+### EKS 클러스터 구축 - 데이터 베이스 구축 - APP 빌드 및 배포
+- 설치하기
+![image](https://user-images.githubusercontent.com/26867199/191035235-447e2b6c-01e8-4cca-8718-5e0e6eca85e9.png)
+- CloudFormation 으로 기본 리소스 생성하기
+![image](https://user-images.githubusercontent.com/26867199/191036288-9a7fa47c-18b6-447f-9f9d-ac64e41f8bac.png)
+  - 기본으로 제공한 CloudFormation 템플릿 파일의 리전이 available 하지 않으므로 이벤트를 참고해 적절하게 바꿔주었따
+- aws configure 후 eksctl을 이용해 CloudFormation 스택이 생성된 모습
+![image](https://user-images.githubusercontent.com/26867199/191044227-805c026f-7faf-4152-ba83-80a745af00d6.png)
+
+### kubeconfig 설정
+- kubectl에서 EKS 클러스터 접속 가능 여부 확인 - 노드 상태 확인
+
+## EKS 클러스터 동작 확인
+- pod 생성해보기: nginx pod
+
+## 데이터 베이스 설정
+- 작업
+  - 데이터베이스와 bastion host 구축
+  - 세션 관리자를 이용한 bastion host 접속
+  - bastion host에 도구 설치, git clone
+  - 데이터베이스 접속과 DDL, 데이터 불러오기
+
+### 환경 설정
+- Postgre SQL 사용, 여기서는 데이터베이스 관리용 서버(bastion host)를 두어 환경 제약에서 자유롭게 함, EC2로 구축
+- 데이터베이스 구축을 위한 CloudFormation 템플릿 = eks-env
+![image](https://user-images.githubusercontent.com/26867199/191046909-6166b562-294f-4092-88a9-f592390954f1.png)
+- Availability zone을 바꿨더니 적절한 AMI를 못찾아서 실패..
+
+### 엔드포인트 주소와 관리자 비밀번호 확인
+- AWS Secrets Manager가 비밀번호 생성 및 디비 관리
+
+### DB 작업
+- 애플리케이션용 사용자 생성
+- 애플리케이션용 DB 생성
+- 접속 및 테스트
+
+## 애플리케이션 빌드 및 배포
+- 빌드 및 배포
+- 컨테이너 이미지 저장할 레지스트리 준비
+  - Amazon ECR 사용, 리포지터리 생성
+- APP의 컨테이너 이미지 생성 및 레지스트리에 푸시
+  - ECR 로그인, 이미지 태그 설정 과 push
+
+- APP을 EKS에 배포
+  - 네임스페이스 생성
+  - kubeconfig에 namespace 반영
+```
+$ kubectl config set-context eks-work --cluster <클러스터 값> \
+--user <AUTHINFO 값> \
+--namespace <namespace 이름 값>
+
+$ kubectl config get-contexts
+```
+
+  - DB 접속용 시크릿 생성
+  - APP 배포
+```
+$ ECR_HOST=<AWS_ACCOUNT_ID>.dkr.ecr.ap-northest-2.amazonaws.com \
+> envsubtst < 22_deployment_backend-app_k8s.yaml.template | \
+pipe> kubectl apply -f -
+```
+  - 외부 공개
+    - kubernetes service 생성 (type: LoadBalancer)
+
+## 프런트엔드 빌드 및 배포
+
 
