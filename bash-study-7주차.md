@@ -101,7 +101,7 @@ for 문 | for ... done
   - 전체 매칭은 $BASH_REMATCH[0]
   - 첫번째 ( ) 매칭은 $BASH_REMATCH[1]에 저장
 
-```bashaaaaa
+```bash
 #!/bin/bash
 
 string=$1 
